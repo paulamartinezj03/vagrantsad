@@ -1,5 +1,5 @@
-N = "99" # Tu número de clase
-iniciales = "TUS-INICIALES"
+N = "5" # Tu número de clase
+iniciales = "PMJ"
 
 Vagrant.configure("2") do |config|
 
