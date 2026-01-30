@@ -54,8 +54,9 @@ iptables -A OUTPUT -o eth3 -d 172.2.5.10 -p tcp --sport 22 -m conntrack --ctstat
 #############################
 # R1. Se debe hacer NAT del tráfico saliente
 iptables -t nat -A POSTROUTING -s 172.2.5.0/24 -o eth0 -j MASQUERADE
-# R2. Permitir acceso desde la WAN a www a través del 80 haciendo port forwading
-
+iptables -t nat -A POSTROUTING -s 172.1.5.0/24 -o eth0 -j MASQUERADE
+# R2. Permitir acceso desde la WAN a www a través del 80 haciendo port forwarding
+iptables -t nat -A PREROUTING
 # R3.a. Usuarios de la LAN pueden acceder a 80 y 443 de www
 iptables -A FORWARD -i eth3 -o eth2 -s 172.2.5.0/24 -d 172.1.5.3 -p tcp --dport 80 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 iptables -A FORWARD -i eth2 -o eth3 -s 172.1.5.3 -d 172.2.5.0/24 -p tcp --sport 80 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
@@ -70,8 +71,14 @@ iptables -A FORWARD -i eth3 -o eth0 -s 172.2.5.0/24 -m conntrack --ctstate NEW,E
 iptables -A FORWARD -i eth0 -o eth3 -d 172.2.5.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
 # R5. Permitir salir tráfico de la DMZ (sólo http/https/dns/ntp)
-
-
+iptables -A FORWARD -i eth2 -o eth0 -s 172.1.5.0/24 -t tcp --dport 80 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -i eth2 -o eth0 -s 172.1.5.0/24 -t tcp --dport 443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -i eth2 -o eth0 -s 172.1.5.0/24 -t tcp --dport 53 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -i eth2 -o eth0 -s 172.1.5.0/24 -t tcp --dport 123 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 80 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 443 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 53 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 123 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ##### Logs para depurar
 iptables -A INPUT -j LOG --log-prefix "PES-INPUT: "
 iptables -A OUTPUT -j LOG --log-prefix "PES-OUTPUT: "
