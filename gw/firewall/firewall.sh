@@ -80,6 +80,6 @@ iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 443 -m connt
 iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 53 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 iptables -A FORWARD -i eth0 -o eth2 -d 172.2.5.0/24 --p tcp --dport 123 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ##### Logs para depurar
-iptables -A INPUT -j LOG --log-prefix "PES-INPUT: "
-iptables -A OUTPUT -j LOG --log-prefix "PES-OUTPUT: "
-iptables -A FORWARD -j LOG --log-prefix "PES-FORWARD: "
+iptables -A INPUT -j LOG --log-prefix "PMJ-INPUT: "
+iptables -A OUTPUT -j LOG --log-prefix "PMJ-OUTPUT: "
+iptables -A FORWARD -j LOG --log-prefix "PMJ-FORWARD: "
