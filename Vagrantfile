@@ -2,6 +2,14 @@ ENV['VAGRANT_DEFAULT_PROVIDER'] = 'virtualbox'
 N = "5" # Tu número de clase
 iniciales = "PMJ"
 
+#Cargamos pares cleve/valor de secrets.txt
+if File.exist?("./secrets.txt")
+  File.foreach("./secrets.txt") do |line|
+    key, value = line.strip.split('=')
+    ENV[key] = value if key && value
+  end
+end
+
 Vagrant.configure("2") do |config|
   config.vm.synced_folder ".", "/vagrant", type: "virtualbox"
 # Definición del equipo gw
@@ -14,7 +22,11 @@ Vagrant.configure("2") do |config|
     gw.vm.network "private_network", ip: "172.1.#{N}.1", netmask: "255.255.255.0", virtualbox__intnet: "red_dmz" 
     # eth3: LAN
     gw.vm.network "private_network", ip: "172.2.#{N}.1", netmask: "255.255.255.0", virtualbox__intnet: "red_lan"
-    gw.vm.provision "shell", run:"always", path: "gw/firewall/firewall.sh"   
+    gw.vm.provision "shell",
+      path: "gw/provision.sh",
+      env: {
+        "LDAP_PASS" => ENV['LDAP_PASS'],
+  }  
     gw.vm.provider "virtualbox" do |vb|
         vb.name = "gw"
         vb.gui = false
@@ -31,7 +43,11 @@ Vagrant.configure("2") do |config|
     idp.vm.box = "bento/ubuntu-24.04"
     idp.vm.hostname = "idp-#{iniciales}"
     idp.vm.network "private_network", ip: "172.2.#{N}.2", netmask: "255.255.255.0", virtualbox__intnet: "red_lan"
-    idp.vm.provision "shell", path: "idp/provision.sh"
+    idp.vm.provision "shell", 
+      s.path: "idp/provision.sh",
+      s.env:{
+        "LDAP_PASS" => ENV['LDAP_PASS']
+      }
     # eliminar default gw en eth0 – red NAT creada por defecto
     idp.vm.provision "shell",
         run: "always",
@@ -52,6 +68,10 @@ Vagrant.configure("2") do |config|
     adminpc.vm.hostname = "adminpc-#{iniciales}"
     adminpc.vm.network "private_network", ip: "172.2.#{N}.10", netmask: "255.255.255.0", virtualbox__intnet: "red_lan"
     adminpc.vm.provision "shell", path: "adminpc/provision.sh"
+      env: {
+        "EMP_USERNAME" => ENV['EMP_USERNAME'],
+        "EMP_PASS" => ENV['EMP_PASS']
+      }
     # eliminar default gw en eth0 – red NAT creada por defecto
     adminpc.vm.provision "shell",
         run: "always",

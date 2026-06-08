@@ -1,0 +1,22 @@
+cn: Paula Martínez Jiménez
+sn: Martínez Jiménez
+uid: pmartinez
+uidNumber: 2000
+gidNumber: 10000
+homeDirectory: /home/pmartinez
+loginShell: /bin/bash
+userPassword: {SSHA}+xGBLoJsyF4P3LIue1kmXshPuY1RWs2P
+
+dn: uid=pmartinez,ou=ou_usuarios,dc=pmj,dc=org
+objectClass: top
+objectClass: posixAccount
+objectClass: inetOrgPerson
+objectClass: person
+cn: Eva Martínez
+sn: Martínez
+uid: emartinez
+uidNumber: 2001
+gidNumber: 10001
+homeDirectory: /home/emartinez
+loginShell: /bin/bash
+userPassword: {SSHA}+xGBLoJsyF4P3LIue1kmXshPuY1RWs2P
